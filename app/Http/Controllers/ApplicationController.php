@@ -30,22 +30,29 @@ class ApplicationController extends Controller
     public function webStore(Request $request)
     {
         $request->validate([
-            'applicant_name'=>'required|string|max:255',
-            'programme'=>'required|string|max:255',
-            'intake'=>'required|string|max:255',
-            'payment_status'=>'required|in:unpaid,partial,paid'
+            'applicant_name' => 'required|string|max:255',
+            'email' => [
+                'required',
+                'email',
+                'unique:applications,email',
+                'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i'
+            ],
+            'programme' => 'required|string|max:255',
+            'intake' => 'required|string|max:255',
+            'payment_status' => 'required|in:unpaid,partial,paid'
         ]);
 
         Application::create([
-            'application_id'=>'APP-'.date('Y').'-'.str_pad(rand(1,9999),4,'0',STR_PAD_LEFT),
-            'applicant_name'=>$request->applicant_name,
-            'programme'=>$request->programme,
-            'intake'=>$request->intake,
-            'status'=>'Submitted',
-            'payment_status'=>$request->payment_status,
+            'application_id' => 'APP-' . date('Y') . '-' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT),
+            'applicant_name' => $request->applicant_name,
+            'email' => $request->email,
+            'programme' => $request->programme,
+            'intake' => $request->intake,
+            'status' => 'Submitted',
+            'payment_status' => $request->payment_status,
         ]);
 
-        return redirect()->route('applications.index')->with('success','Application created!');
+        return redirect()->route('applications.index')->with('success', 'Application created!');
     }
 
     // Form edit
@@ -56,28 +63,51 @@ class ApplicationController extends Controller
     }
 
     // Update
+    
     public function webUpdate(Request $request, $id)
     {
         $application = Application::findOrFail($id);
+
         $request->validate([
-            'applicant_name'=>'required|string|max:255',
-            'programme'=>'required|string|max:255',
-            'intake'=>'required|string|max:255',
-            'status'=>'required|in:Submitted,Accepted,Rejected',
-            'payment_status'=>'required|in:unpaid,partial,paid'
+            'applicant_name' => 'required|string|max:255',
+            'email' => [
+                'required',
+                'email',
+                'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i',
+                'unique:applications,email,' . $application->application_id . ',application_id'
+            ],
+            'programme' => 'required|string|max:255',
+            'intake' => 'required|string|max:255',
+            'status' => 'required|in:Submitted,Accepted,Rejected',
+            'payment_status' => 'required|in:unpaid,partial,paid'
         ]);
 
+
         $application->update($request->all());
-        return redirect()->route('applications.index')->with('success','Application updated!');
+
+        return redirect()->route('applications.index')->with('success', 'Application updated!');
     }
 
     // Delete
     public function webDestroy($id)
     {
         $application = Application::findOrFail($id);
-        $application->delete();
-        return redirect()->route('applications.index')->with('success','Application deleted!');
+
+        try {
+            $application->delete();
+            return redirect()->route('applications.index')
+                ->with('success', 'Application deleted!');
+        } catch (\Illuminate\Database\QueryException $e) {
+           
+            if ($e->getCode() == "23000") {
+                return redirect()->route('applications.index')
+                    ->with('error', 'Không thể xóa: Học sinh này đã tồn tại trong bảng khác.');
+            }
+
+            throw $e;
+        }
     }
+
     public function sendReminder($id)
     {
         $application = Application::findOrFail($id);

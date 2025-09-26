@@ -11,6 +11,7 @@
 
     <!-- Tailwind CSS CDN (cho nhanh) -->
     <script src="https://cdn.tailwindcss.com"></script>
+    
 </head>
 <body class="antialiased bg-gray-100">
 
@@ -21,6 +22,8 @@
                 Admission System
             </h1>
         </div>
+        
+        
     </header>
 
     <!-- Main -->
@@ -56,6 +59,11 @@
             <a href="{{ route('application_status_logs.index') }}"
                class="px-6 py-3 bg-orange-600 text-white font-semibold rounded-lg shadow hover:bg-orange-700 transition duration-200 text-center">
                 Status Logs
+            </a>
+            <!-- Create Registration -->
+            <a href="{{ route('register.form') }}"
+            class="px-6 py-3 bg-teal-600 text-white font-semibold rounded-lg shadow hover:bg-teal-700 transition duration-200 text-center">
+                ➕ Register for student
             </a>
         </div>
     </main>

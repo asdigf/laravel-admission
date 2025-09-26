@@ -21,17 +21,21 @@ class RegistrationController extends Controller
             'student_name' => 'required|string|max:255',
             'programme' => 'required|string|max:255',
             'intake' => 'required|string|max:255',
-            'email' => 'required|email|unique:registrations,email',
+            'email' => [
+                'required',
+                'email',
+                'unique:registrations,email',
+                'regex:/^[a-zA-Z0-9._%+-]+@gmail\.com$/'
+            ],
             'phone' => 'required|string|max:20',
+        ], [
+            'email.regex' => 'Email must end with @gmail.com',
         ]);
 
-     
         $registration = \App\Models\Registration::create($validated);
 
-      
         $applicationId = 'APP-' . date('Y') . '-' . rand(1000, 9999);
 
-        
         \App\Models\Application::create([
             'application_id' => $applicationId,
             'applicant_name' => $registration->student_name,
@@ -44,6 +48,7 @@ class RegistrationController extends Controller
 
         return redirect()->back()->with('success', 'Registration successful! Application created.');
     }
+
     public function index()
     {
         $registrations = Registration::paginate(10); 

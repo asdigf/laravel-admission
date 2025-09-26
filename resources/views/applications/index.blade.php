@@ -35,6 +35,9 @@
 @if(session('success'))
     <div class="alert alert-success">{{ session('success') }}</div>
 @endif
+@if(session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
 
 <table class="table table-bordered">
     <thead>
@@ -58,7 +61,7 @@
                 {{ $app->email ?? '---' }}
                 <button class="btn btn-sm btn-link p-0"
                         onclick="document.getElementById('email-form-{{ $app->application_id }}').style.display='block'">
-                    Edit
+                    
                 </button>
 
                 <form id="email-form-{{ $app->application_id }}"

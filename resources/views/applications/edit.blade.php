@@ -23,6 +23,11 @@
                 <input type="text" name="applicant_name" class="form-control" value="{{ old('applicant_name', $application->applicant_name) }}">
             </div>
             <div class="mb-3">
+                <label class="form-label fw-bold">Email</label>
+                <input type="email" name="email" class="form-control"
+                    value="{{ old('email', $application->email) }}">
+            </div>
+            <div class="mb-3">
                 <label class="form-label fw-bold">Programme</label>
                 <input type="text" name="programme" class="form-control" value="{{ old('programme', $application->programme) }}">
             </div>
